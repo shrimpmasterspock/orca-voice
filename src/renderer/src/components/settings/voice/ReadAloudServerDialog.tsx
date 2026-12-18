@@ -32,9 +32,10 @@ export function ReadAloudServerDialog({
   onSaved
 }: ReadAloudServerDialogProps): React.JSX.Element {
   const t = useTranslate()
+  const [pending, setPending] = useState(false)
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent>
+      <DialogContent busy={pending}>
         <DialogHeader>
           <DialogTitle>
             {t('components.settings.voice.readAloud.dialogTitle', 'Voice server')}
@@ -49,6 +50,8 @@ export function ReadAloudServerDialog({
         {/* The content unmounts while closed, so each opening starts from what is saved. */}
         <ReadAloudServerForm
           saved={saved}
+          pending={pending}
+          onPendingChange={setPending}
           onDone={(status) => {
             onSaved(status)
             onOpenChange(false)
@@ -61,9 +64,13 @@ export function ReadAloudServerDialog({
 
 function ReadAloudServerForm({
   saved,
+  pending,
+  onPendingChange,
   onDone
 }: {
   saved: ReadAloudServerStatus | null
+  pending: boolean
+  onPendingChange: (pending: boolean) => void
   onDone: (status: ReadAloudServerStatus) => void
 }): React.JSX.Element {
   const t = useTranslate()
@@ -71,7 +78,6 @@ function ReadAloudServerForm({
   const [model, setModel] = useState(saved?.model ?? '')
   const [voice, setVoice] = useState(saved?.voice ?? '')
   const [apiKey, setApiKey] = useState('')
-  const [pending, setPending] = useState(false)
 
   const canSave = !pending && baseUrl.trim() !== '' && model.trim() !== '' && voice.trim() !== ''
   const keepsSavedKey =
@@ -84,7 +90,7 @@ function ReadAloudServerForm({
     if (!canSave) {
       return
     }
-    setPending(true)
+    onPendingChange(true)
     try {
       const result = await window.api.speech.saveReadAloudServer({ baseUrl, model, voice, apiKey })
       if (!result.reachable) {
@@ -102,7 +108,7 @@ function ReadAloudServerForm({
           t('components.settings.voice.readAloud.saveFailed', 'Could not save the voice server')
       )
     }
-    setPending(false)
+    onPendingChange(false)
   }
 
   return (

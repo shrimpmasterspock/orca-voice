@@ -31,7 +31,7 @@ export function MobileNativeChatReadAloudButton({
     [engine.available, markdown]
   )
   // A reply that is only code has nothing to speak; Stop stays while it plays.
-  if (!engine.available || (!speaking && !spokenText)) {
+  if (!speaking && (!engine.available || !spokenText)) {
     return null
   }
   const Icon = speaking ? Square : Volume2

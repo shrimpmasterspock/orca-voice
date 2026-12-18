@@ -4,7 +4,7 @@ import { READ_ALOUD_SEGMENT_MAX_CHARS, READ_ALOUD_SPOKEN_MAX_CHARS } from './rea
 const SENTENCE_END = /(?<=[.!?…])\s+|(?<=[。！？])\s*/
 
 /** A cut at `index`, moved back one if it would split a surrogate pair (an emoji). */
-function safeCut(text: string, index: number): number {
+export function safeCut(text: string, index: number): number {
   const code = text.charCodeAt(index - 1)
   return code >= 0xd800 && code <= 0xdbff ? index - 1 : index
 }

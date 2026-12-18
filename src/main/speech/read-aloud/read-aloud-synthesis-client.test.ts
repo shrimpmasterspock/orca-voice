@@ -42,6 +42,13 @@ describe('synthesizeReadAloudClip', () => {
     expect((await failure(synthesizeReadAloudClip(provider, 'Hi.'))).code).toBe('not_audio')
   })
 
+  it('rejects an empty or mislabeled body the phone could not play', async () => {
+    for (const bytes of [new Uint8Array(0), new TextEncoder().encode('RIFF....WAVE')]) {
+      fetchMock.mockResolvedValueOnce(audio(bytes))
+      expect((await failure(synthesizeReadAloudClip(provider, 'Hi.'))).code).toBe('not_audio')
+    }
+  })
+
   it('stops reading an oversized streamed body without buffering all of it', async () => {
     let pulled = 0
     const chunk = new Uint8Array(64 * 1024)

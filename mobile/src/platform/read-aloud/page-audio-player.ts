@@ -1,7 +1,10 @@
+/** play()'s rejection when the phone paused a clip that was already playing. */
+export const AUDIO_INTERRUPTED = 'audio_interrupted'
+
 /** One audio element for the page: unlocked inside a tap, then reused for every clip. */
 export type PageAudioPlayer = {
-  /** Call synchronously inside the tap: plays a short silence so later clips may start without one. */
-  unlock(): void
+  /** Call synchronously inside the tap: plays a short silence so later clips may start without one. Resolves once it has played. */
+  unlock(): Promise<void>
   /** Resolves when the clip ends or stop() is called; rejects if playback is refused, fails to decode or is interrupted. */
   play(bytes: Uint8Array, mimeType: string): Promise<void>
   stop(): void
@@ -18,6 +21,9 @@ function silentMp3(): Uint8Array<ArrayBuffer> {
   }
   return bytes
 }
+
+// Four frames last 0.1 s; a phone that never reports their end must not hold a call up.
+const UNLOCK_WAIT_MS = 500
 
 export function createPageAudioPlayer(doc: Document = document): PageAudioPlayer {
   let element: HTMLAudioElement | null = null
@@ -51,9 +57,17 @@ export function createPageAudioPlayer(doc: Document = document): PageAudioPlayer
   return {
     unlock() {
       settlePending()
-      void setSource(silentMp3(), 'audio/mpeg')
-        .play()
-        .catch(() => {})
+      const el = setSource(silentMp3(), 'audio/mpeg')
+      return new Promise((resolve) => {
+        const done = (): void => {
+          clearTimeout(timer)
+          el.removeEventListener('ended', done)
+          resolve()
+        }
+        const timer = setTimeout(done, UNLOCK_WAIT_MS)
+        el.addEventListener('ended', done)
+        el.play().catch(done)
+      })
     },
     play(bytes, mimeType) {
       settlePending()
@@ -76,7 +90,7 @@ export function createPageAudioPlayer(doc: Document = document): PageAudioPlayer
         // settle the clip, leaving the button on Stop. The pause just before 'ended' is not one.
         const paused = (): void => {
           if (el.paused && !el.ended) {
-            settle(() => reject(new Error('audio_interrupted')))
+            settle(() => reject(new Error(AUDIO_INTERRUPTED)))
           }
         }
         finish = done

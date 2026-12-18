@@ -5,6 +5,9 @@ import type { ReadAloudEngine } from './read-aloud-contract'
 // One reply speaks at a time across the chat; rows come and go as the list scrolls, so the turn lives here.
 type Turn = { id: string; engine: ReadAloudEngine }
 
+/** 'stopped' by its own button or by leaving, 'replaced' by another reply, 'failed' with nothing heard. */
+export type ReadAloudEnd = 'ended' | 'stopped' | 'replaced' | 'failed'
+
 let current: Turn | null = null
 let leaving: NativeEventSubscription | null = null
 const listeners = new Set<() => void>()
@@ -43,12 +46,31 @@ export function toggleReadAloud(engine: ReadAloudEngine, id: string, text: strin
     stopReadAloud()
     return
   }
+  void readAloud(engine, id, text)
+}
+
+/** Reads a reply aloud in place of whatever is playing. */
+export async function readAloud(
+  engine: ReadAloudEngine,
+  id: string,
+  text: string
+): Promise<ReadAloudEnd> {
   stopReadAloud()
   const turn = { id, engine }
   setTurn(turn)
-  void engine.speak(text).finally(() => {
-    if (current === turn) {
-      setTurn(null)
+  const heard = await engine.speak(text).catch(() => false)
+  if (current !== turn) {
+    return current ? 'replaced' : 'stopped'
+  }
+  setTurn(null)
+  return heard ? 'ended' : 'failed'
+}
+
+/** Runs `listener` whenever a reply starts being read. */
+export function onReadAloudStart(listener: () => void): () => void {
+  return subscribe(() => {
+    if (current) {
+      listener()
     }
   })
 }

@@ -20,7 +20,9 @@ vi.mock('../../credentials/encrypted-api-key-file-store', () => ({
 import { readReadAloudServer, saveVerifiedReadAloudServer } from './read-aloud-server-store'
 
 const mp3 = (): Response =>
-  new Response(new Uint8Array([1, 2, 3]), { headers: { 'content-type': 'audio/mpeg' } })
+  new Response(new Uint8Array([0xff, 0xfb, 0xb4, 0x00]), {
+    headers: { 'content-type': 'audio/mpeg' }
+  })
 
 describe('saveVerifiedReadAloudServer', () => {
   const fetchMock = vi.fn<(url: string, init: RequestInit) => Promise<Response>>()

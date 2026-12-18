@@ -23,6 +23,8 @@ const FAILED_STATUS_RETRY_MS = 30_000
 type Availability = {
   ready: boolean
   reading: boolean
+  /** A reconnect arrived mid-read, so the answer in flight may be the old session's. */
+  rereadWanted: boolean
   failedAt: number | null
   listeners: Set<() => void>
 }
@@ -30,6 +32,7 @@ const availabilityByClient = new WeakMap<RpcClient, Availability>()
 
 async function readAvailability(client: RpcClient, entry: Availability): Promise<void> {
   if (entry.reading) {
+    entry.rereadWanted = true
     return
   }
   entry.reading = true
@@ -43,6 +46,10 @@ async function readAvailability(client: RpcClient, entry: Availability): Promise
     verdict = verdictFromStatusError(error)
   }
   entry.reading = false
+  if (entry.rereadWanted) {
+    entry.rereadWanted = false
+    return readAvailability(client, entry)
+  }
   entry.failedAt = verdict.kind === 'failed' ? Date.now() : null
   setReady(entry, engineAvailability(verdict))
 }
@@ -60,6 +67,7 @@ function subscribeAvailability(client: RpcClient, listener: () => void): () => v
     const created: Availability = {
       ready: false,
       reading: false,
+      rereadWanted: false,
       failedAt: null,
       listeners: new Set()
     }

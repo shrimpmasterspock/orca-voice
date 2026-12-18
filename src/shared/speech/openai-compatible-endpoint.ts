@@ -31,6 +31,8 @@ function openAiCompatibleUrl(baseUrl: string, endpointPath: string): string {
   while (end > 0 && pathname[end - 1] === '/') {
     end--
   }
+  // Never sent, so it must not make one server look like two.
+  url.hash = ''
   const path = pathname.slice(0, end)
   url.pathname = path.endsWith(endpointPath) ? path : `${path}${endpointPath}`
   return url.toString()

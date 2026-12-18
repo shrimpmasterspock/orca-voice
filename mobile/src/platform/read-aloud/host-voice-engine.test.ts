@@ -27,7 +27,7 @@ const flush = () => new Promise<void>((r) => setTimeout(r, 0))
 function fakePlayer() {
   const plays: { bytes: Uint8Array; done: Deferred<void> }[] = []
   const player = {
-    unlock: vi.fn<() => void>(),
+    unlock: vi.fn(() => Promise.resolve()),
     play: vi.fn<PageAudioPlayer['play']>((bytes) => {
       const done = deferred<void>()
       plays.push({ bytes, done })
@@ -53,7 +53,7 @@ const decoded = (bytes: Uint8Array) => new TextDecoder().decode(bytes)
 function phoneVoice(available: boolean) {
   return {
     available,
-    speak: vi.fn<(text: string) => Promise<void>>(() => Promise.resolve()),
+    speak: vi.fn<(text: string) => Promise<boolean>>(() => Promise.resolve(true)),
     stop: vi.fn<() => void>()
   }
 }
@@ -126,7 +126,7 @@ describe('createHostVoiceEngine', () => {
     const { player } = fakePlayer()
     const { synthesize, calls } = fakeSynthesis()
     const fallback = phoneVoice(true)
-    const phoneDone = deferred<void>()
+    const phoneDone = deferred<boolean>()
     fallback.speak.mockReturnValue(phoneDone.promise)
     const engine = createHostVoiceEngine({ synthesize, player, fallback, onHostVoiceLost: vi.fn() })
     const spoken = engine.speak('Hello there.')
@@ -136,8 +136,28 @@ describe('createHostVoiceEngine', () => {
     expect(fallback.speak).toHaveBeenCalledWith('Hello there.')
     engine.stop()
     expect(fallback.stop).toHaveBeenCalledTimes(1)
-    phoneDone.resolve()
+    phoneDone.resolve(true)
     await spoken
+  })
+
+  it("falls back when the first clip can't play, but never repeats a reply already heard", async () => {
+    const { player, plays } = fakePlayer()
+    const { synthesize, calls } = fakeSynthesis()
+    const fallback = phoneVoice(true)
+    const engine = createHostVoiceEngine({ synthesize, player, fallback, onHostVoiceLost: vi.fn() })
+    const refused = engine.speak('Hello there.')
+    calls[0].reply.resolve(clip(1))
+    await flush()
+    plays[0].done.reject(new Error('audio_decode_failed'))
+    await refused
+    expect(fallback.speak).toHaveBeenCalledWith('Hello there.')
+
+    const interrupted = engine.speak('Second reply.')
+    calls[1].reply.resolve(clip(2))
+    await flush()
+    plays[1].done.reject(new Error('audio_interrupted'))
+    await interrupted
+    expect(fallback.speak).toHaveBeenCalledTimes(1)
   })
 
   it('reports a host that no longer has a voice server, and only that', async () => {

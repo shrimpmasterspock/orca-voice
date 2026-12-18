@@ -2,7 +2,7 @@ import { splitSpokenSegments } from '../../../../src/shared/speech/read-aloud/sp
 import type { ReadAloudClip } from '../../../../src/shared/speech/read-aloud/read-aloud-params'
 import { decodeCanonicalBase64Bytes } from '../../transport/encryption/base64-byte-codec'
 import type { ReadAloudEngine } from './read-aloud-contract'
-import type { PageAudioPlayer } from './page-audio-player'
+import { AUDIO_INTERRUPTED, type PageAudioPlayer } from './page-audio-player'
 
 // Refusals that mean the host has no voice server now (removed, sealed elsewhere, or downgraded).
 const HOST_VOICE_GONE = /\bread_aloud_(not_configured|unreadable)\b|^(forbidden|method_not_found):/
@@ -29,7 +29,7 @@ export function createHostVoiceEngine(deps: {
     }
   }
 
-  async function run(mine: object, text: string): Promise<void> {
+  async function run(mine: object, text: string): Promise<boolean> {
     const live = (): boolean => turn === mine
     const request = (segment: string): Promise<ReadAloudClip> => {
       const pending = deps.synthesize(segment)
@@ -44,38 +44,42 @@ export function createHostVoiceEngine(deps: {
       for (let index = 0; next && live(); index++) {
         const clip = await next
         if (!live()) {
-          return
+          return played
         }
         next = index + 1 < segments.length ? request(segments[index + 1]) : null
         const bytes = decodeCanonicalBase64Bytes(clip.audioBase64)
         if (!bytes) {
-          return
+          throw new Error('audio_decode_failed')
         }
-        played = true
         await deps.player.play(bytes, clip.mimeType)
+        played = true
       }
     } catch (error) {
       if (error instanceof Error && HOST_VOICE_GONE.test(error.message)) {
         deps.onHostVoiceLost()
       }
-      // A later segment failing (server down, timeout, refused playback) ends the reply quietly.
-      if (!played && live() && deps.fallback.available) {
+      const interrupted = error instanceof Error && error.message === AUDIO_INTERRUPTED
+      // Once any of it was heard, a failure ends the reply quietly rather than starting it over.
+      if (!played && !interrupted && live() && deps.fallback.available) {
         fellBack = true
-        await deps.fallback.speak(text)
+        return await deps.fallback.speak(text)
       }
+      return played || interrupted
     } finally {
       if (live()) {
         turn = null
         fellBack = false
       }
     }
+    return played
   }
 
   return {
     available: true,
+    unlock: () => deps.player.unlock(),
     speak(text) {
       // Inside the tap, before any await: iOS only lets a gesture start audio.
-      deps.player.unlock()
+      void deps.player.unlock()
       const mine = {}
       stopFallback()
       turn = mine
