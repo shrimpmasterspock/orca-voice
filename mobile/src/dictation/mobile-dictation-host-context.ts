@@ -13,6 +13,13 @@ export type MobileDictationHostToast = {
   action?: { label: string; onPress: () => void }
 }
 
+// A hands-free call's turn: it takes the words the composer would get. False hands them (or the failure) to the usual path.
+export type MobileDictationVoiceCallTurn = {
+  transcript(text: string): boolean
+  /** `nothingHeard` when the recording held no words. */
+  failed(nothingHeard: boolean): boolean
+}
+
 // Who started the dictation and where its words go, fixed at the tap: leaving the screen never moves them.
 export type MobileDictationOwner = {
   // The starting screen instance, and the session it shows (a reopened screen of that session takes over its controls).
@@ -37,6 +44,7 @@ export type MobileDictationOwner = {
   readonly worktreeId: string
   // The computer that would transcribe it, for what a screen reader hears; null when the phone lacks its name.
   readonly computerName: string | null
+  readonly voiceCall?: MobileDictationVoiceCallTurn
 }
 
 // A mounted session screen, as the dictation host sees it.

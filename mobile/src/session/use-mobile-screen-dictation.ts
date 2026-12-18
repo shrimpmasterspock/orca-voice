@@ -24,6 +24,7 @@ import {
 import { useMobileDictationLeaveHold } from '../dictation/mobile-dictation-leave-hold'
 import { useMobileDictationHost } from '../dictation/mobile-dictation-host'
 import { mobileDictationShownOnScreen } from '../dictation/mobile-dictation-shown'
+import type { MobileDictationVoiceCallTurn } from '../dictation/mobile-dictation-host-context'
 import { useDictationComputerName } from '../dictation/use-mobile-dictation-live'
 import { nativeChatDictationCopy } from '../dictation/mobile-session-native-chat-dictation-copy'
 import { dictationAnnounceCopy } from '../dictation/mobile-dictation-announce-copy'
@@ -218,69 +219,74 @@ export function useMobileScreenDictation(
   const dictationLeaveHold = useMobileDictationLeaveHold(dictation, leaveKeepsPage)
   const previews = useMobileDictationPreviews(destination, dictation, activeHandle)
 
-  const startDictation = useCallback(() => {
-    if (busyElsewhere) {
-      // One dictation per phone: the pill for the other one is on screen.
-      triggerError()
-      return
-    }
-    if (!dictationCanStart) {
-      return
-    }
-    if (dictationNeedsSetupRef.current && !phoneDictation.readyRef.current) {
-      // Explain setup before the OS microphone prompt: mic access cannot help until the host can transcribe.
-      setShowDictationSetup(true)
-      return
-    }
-    const routeContext = activeHandle ? { handle: activeHandle } : null
-    dictationRouteContextRef.current = routeContext
-    const target = destination.captureDestination(showNativeChat, activeHandle)
-    // A refused start comes back through this screen's reportFailure while it is shown, or the host's toast.
-    void startHost({
-      instance,
-      sessionKey,
-      client,
+  const startDictationFor = useCallback(
+    (voiceCall?: MobileDictationVoiceCallTurn): boolean => {
+      if (busyElsewhere) {
+        // One dictation per phone: the pill for the other one is on screen.
+        triggerError()
+        return false
+      }
+      if (!dictationCanStart) {
+        return false
+      }
+      if (dictationNeedsSetupRef.current && !phoneDictation.readyRef.current) {
+        // Explain setup before the OS microphone prompt: mic access cannot help until the host can transcribe.
+        setShowDictationSetup(true)
+        return false
+      }
+      dictationRouteContextRef.current = activeHandle ? { handle: activeHandle } : null
+      const target = destination.captureDestination(showNativeChat, activeHandle)
+      // A refused start comes back through this screen's reportFailure while it is shown, or the host's toast.
+      void startHost({
+        instance,
+        sessionKey,
+        client,
+        hostId,
+        target:
+          target?.field === 'chat'
+            ? target.scope === null
+              ? null
+              : { field: 'chat', scope: target.scope }
+            : target,
+        title: route.title,
+        paneKey: route.paneKey,
+        href: route.href,
+        dictationMode: scope.dictationMode,
+        silenceSeconds: voiceCall ? null : silenceSeconds,
+        removeFillerWords,
+        dictationTerms,
+        worktreeId,
+        computerName,
+        voiceCall
+      })
+      return true
+    },
+    [
+      computerName,
       hostId,
-      target:
-        target?.field === 'chat'
-          ? target.scope === null
-            ? null
-            : { field: 'chat', scope: target.scope }
-          : target,
-      title: route.title,
-      paneKey: route.paneKey,
-      href: route.href,
-      dictationMode: scope.dictationMode,
-      silenceSeconds,
+      activeHandle,
+      busyElsewhere,
+      client,
+      destination.captureDestination,
+      dictationCanStart,
+      dictationRouteContextRef,
+      route.title,
+      route.paneKey,
+      route.href,
+      startHost,
+      instance,
+      phoneDictation.readyRef,
       removeFillerWords,
       dictationTerms,
-      worktreeId,
-      computerName
-    })
-  }, [
-    computerName,
-    hostId,
-    activeHandle,
-    busyElsewhere,
-    client,
-    destination.captureDestination,
-    dictationCanStart,
-    dictationRouteContextRef,
-    route.title,
-    route.paneKey,
-    route.href,
-    startHost,
-    instance,
-    phoneDictation.readyRef,
-    removeFillerWords,
-    dictationTerms,
-    silenceSeconds,
-    scope.dictationMode,
-    sessionKey,
-    setShowDictationSetup,
-    showNativeChat,
-    worktreeId
-  ])
+      silenceSeconds,
+      scope.dictationMode,
+      sessionKey,
+      setShowDictationSetup,
+      showNativeChat,
+      worktreeId
+    ]
+  )
+  const startDictation = useCallback(() => void startDictationFor(), [startDictationFor])
 
   const stopDictation = host.stop
   const cancelDictation = useCallback(() => {
@@ -316,6 +322,7 @@ export function useMobileScreenDictation(
     dictationLeaveHold,
     ...previews,
     startDictation,
+    startVoiceCallTurn: startDictationFor,
     cancelDictation,
     handleDictationToggle,
     handleDictationPressIn,

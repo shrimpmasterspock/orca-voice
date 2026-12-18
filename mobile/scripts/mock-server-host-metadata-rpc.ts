@@ -71,6 +71,10 @@ export function handleMockHostMetadataRequest(
       respond(success(request.id, { enabled: false, models: [] }))
       return true
 
+    case 'speech.readAloudServer.status':
+      respond(success(request.id, { configured: false, unreadable: null }))
+      return true
+
     case 'worktree.prefetchCreateBase':
       respond(success(request.id, { ok: true }))
       return true

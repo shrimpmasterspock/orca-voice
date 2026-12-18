@@ -55,6 +55,7 @@ import { MobileNativeChatPromptStrip } from './input/prompts/MobileNativeChatPro
 import { useMobileNativeChatPromptSlot } from './input/prompts/use-mobile-native-chat-prompt-slot'
 import { MobileNativeChatOfflineQueue } from './input/queued-messages/MobileNativeChatOfflineQueue'
 import { useMobileNativeChatOfflineQueue } from './composer/delivery/use-mobile-native-chat-offline-sends'
+import { MobileVoiceCallBar } from './voice-call/MobileVoiceCallBar'
 import { useThemedStyles } from '../../theme/themed-styles'
 
 export type { MobileNativeChatInputLockReason } from './mobile-native-chat-view-props'
@@ -197,11 +198,10 @@ export function MobileNativeChatView({
       // Retire the previous notice before this action can report a new one.
       onClearSendError?.()
       const accepted = await offlineQueue.send(...send)
-      if (!accepted) {
-        return false
+      if (accepted) {
+        jumpToTail()
       }
-      jumpToTail()
-      return true
+      return accepted
     },
     [offlineQueue.send, onClearSendError, jumpToTail]
   )
@@ -322,6 +322,7 @@ export function MobileNativeChatView({
         {trayContent}
         <MobileNativeChatOfflineQueue queue={offlineQueue} agent={agent} sessionId={sessionId} />
       </MobileNativeChatQueueAbovePromptContext>
+      <MobileVoiceCallBar />
       {workerApproval.card}
       <MobileNativeChatPromptCard
         key={promptKey ?? undefined}

@@ -476,7 +476,9 @@
     "message": {
       "copyMessage": "Nachricht kopieren",
       "forkFromResponse": "Ab dieser Antwort abzweigen",
-      "moreActions": "Weitere Aktionen"
+      "moreActions": "Weitere Aktionen",
+      "readAloud": "Vorlesen",
+      "stopReadingAloud": "Vorlesen beenden"
     },
     "messageActionsSheet": {
       "copyAndStartNewChat": "Kopieren & neuer Chat",
@@ -1696,6 +1698,20 @@
       "waitingOnCommands_other": "Warten auf {{count}} Befehle",
       "waitingOnTasks_one": "Warten auf {{count}} Hintergrundaufgabe",
       "waitingOnTasks_other": "Warten auf {{count}} Hintergrundaufgaben"
+    },
+    "voiceCall": {
+      "start": "Sprachanruf starten",
+      "end": "Sprachanruf beenden",
+      "mute": "Stummschalten",
+      "unmute": "Stummschaltung aufheben",
+      "stopSpeaking": "Sprechen stoppen",
+      "listening": "Hört zu…",
+      "thinking": "Denkt nach…",
+      "speaking": "Spricht…",
+      "muted": "Stumm",
+      "needsAnswer": "Antworte im Chat, um fortzufahren",
+      "speakFailed": "Antwort konnte nicht vorgelesen werden",
+      "noVoice": "Sprachanrufe brauchen einen Sprachserver. Füge ihn in Orca auf deinem Computer unter Einstellungen > Sprache hinzu."
     }
   },
   "common": {

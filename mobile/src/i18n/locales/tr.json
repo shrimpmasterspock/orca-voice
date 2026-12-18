@@ -476,7 +476,9 @@
     "message": {
       "copyMessage": "Mesajı kopyala",
       "forkFromResponse": "Bu yanıttan çatalla",
-      "moreActions": "Diğer işlemler"
+      "moreActions": "Diğer işlemler",
+      "readAloud": "Sesli oku",
+      "stopReadingAloud": "Sesli okumayı durdur"
     },
     "messageActionsSheet": {
       "copyAndStartNewChat": "Kopyala, yeni sohbet aç",
@@ -1696,6 +1698,20 @@
       "waitingOnCommands_other": "{{count}} komutun tamamlanması bekleniyor",
       "waitingOnTasks_one": "{{count}} arka plan görevinin tamamlanması bekleniyor",
       "waitingOnTasks_other": "{{count}} arka plan görevinin tamamlanması bekleniyor"
+    },
+    "voiceCall": {
+      "start": "Sesli görüşme başlat",
+      "end": "Sesli görüşmeyi bitir",
+      "mute": "Sessize al",
+      "unmute": "Sesi aç",
+      "stopSpeaking": "Konuşmayı durdur",
+      "listening": "Dinliyor…",
+      "thinking": "Düşünüyor…",
+      "speaking": "Konuşuyor…",
+      "muted": "Sessizde",
+      "needsAnswer": "Devam etmek için sohbette yanıtlayın",
+      "speakFailed": "Yanıt sesli okunamadı",
+      "noVoice": "Sesli görüşmeler için bir ses sunucusu gerekir. Bilgisayarınızdaki Orca'da Ayarlar > Ses bölümünden ekleyin."
     }
   },
   "common": {

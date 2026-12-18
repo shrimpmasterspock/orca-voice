@@ -15,7 +15,11 @@ import type { UseMobileDictationResult } from '../hooks/mobile-dictation-session
 import { useRouteHandoff } from '../navigation/route-handoff'
 import { triggerEdgeBump, triggerError } from '../platform/haptics/haptics'
 import { useClipboardWriter } from '../platform/clipboard/clipboard'
-import { dictationFailureMessage, isDictationSetupRequiredError } from './mobile-dictation-setup'
+import {
+  dictationFailureMessage,
+  dictationSessionErrorMessage,
+  isDictationSetupRequiredError
+} from './mobile-dictation-setup'
 import { useMobileDictationHaptics } from './use-mobile-dictation-haptics'
 import { useMobileDictationSilenceStop } from './use-mobile-dictation-silence-stop'
 import { DEFAULT_STOP_AFTER_SILENCE_SECONDS } from '../../../src/shared/speech/dictation/dictation-silence-stop'
@@ -117,6 +121,11 @@ export function MobileDictationHostProvider({ children }: { children: ReactNode 
     }
   }
   const reportFailureRef = useRef((err: Error) => {
+    if (
+      ownerRef.current?.voiceCall?.failed(err.message === dictationSessionErrorMessage('no-speech'))
+    ) {
+      return
+    }
     const screen = screenFor(screensRef.current, ownerRef.current, false)
     if (screen?.shown()) {
       screen.reportFailure(err)
@@ -148,6 +157,9 @@ export function MobileDictationHostProvider({ children }: { children: ReactNode 
       }
       // Kept wherever the words land, even if they end up only on the clipboard.
       recordTerminalInputHistory(text, 'dictation')
+      if (current.voiceCall?.transcript(text)) {
+        return
+      }
       const starting = screenFor(screensRef.current, current, true)
       if (starting?.shown() && starting.insert(text)) {
         return
@@ -166,6 +178,7 @@ export function MobileDictationHostProvider({ children }: { children: ReactNode 
     },
     onError: (err, { kept }) => {
       if (kept) {
+        ownerRef.current?.voiceCall?.failed(false)
         triggerError()
       } else {
         reportFailureRef.current(err)

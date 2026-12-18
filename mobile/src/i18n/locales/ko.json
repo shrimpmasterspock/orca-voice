@@ -820,7 +820,9 @@
     "message": {
       "copyMessage": "메시지 복사",
       "forkFromResponse": "이 응답에서 분기",
-      "moreActions": "추가 작업"
+      "moreActions": "추가 작업",
+      "readAloud": "소리 내어 읽기",
+      "stopReadingAloud": "소리 내어 읽기 중지"
     },
     "messageActionsSheet": {
       "copyAndStartNewChat": "복사하고 새 채팅 시작",
@@ -1692,6 +1694,20 @@
       "waitingOnCommands_other": "명령어 {{count}}개가 끝나기를 기다리는 중",
       "waitingOnTasks_one": "백그라운드 작업 {{count}}개가 끝나기를 기다리는 중",
       "waitingOnTasks_other": "백그라운드 작업 {{count}}개가 끝나기를 기다리는 중"
+    },
+    "voiceCall": {
+      "start": "음성 통화 시작",
+      "end": "음성 통화 종료",
+      "mute": "음소거",
+      "unmute": "음소거 해제",
+      "stopSpeaking": "말하기 중지",
+      "listening": "듣는 중…",
+      "thinking": "생각하는 중…",
+      "speaking": "말하는 중…",
+      "muted": "음소거됨",
+      "needsAnswer": "계속하려면 채팅에서 답변하세요",
+      "speakFailed": "답장을 소리 내어 읽지 못했습니다",
+      "noVoice": "음성 통화에는 음성 서버가 필요합니다. 컴퓨터의 Orca에서 설정 > 음성에 추가하세요."
     }
   },
   "common": {
