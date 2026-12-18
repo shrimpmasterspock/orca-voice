@@ -1694,6 +1694,20 @@
       "waitingOnCommands_other": "コマンド {{count}} 件の完了待ち",
       "waitingOnTasks_one": "バックグラウンドタスク {{count}} 件の完了待ち",
       "waitingOnTasks_other": "バックグラウンドタスク {{count}} 件の完了待ち"
+    },
+    "voiceCall": {
+      "start": "音声通話を開始",
+      "end": "音声通話を終了",
+      "mute": "ミュート",
+      "unmute": "ミュート解除",
+      "stopSpeaking": "読み上げを停止",
+      "listening": "聞いています…",
+      "thinking": "考えています…",
+      "speaking": "話しています…",
+      "muted": "ミュート中",
+      "needsAnswer": "続けるにはチャットで回答してください",
+      "speakFailed": "返信を読み上げられませんでした",
+      "noVoice": "音声通話には音声サーバーが必要です。コンピューターのOrcaの「設定 > 音声」で追加してください。"
     }
   },
   "common": {

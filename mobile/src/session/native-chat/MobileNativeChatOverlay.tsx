@@ -5,7 +5,7 @@ import { slackPeopleOf } from '../../../../src/shared/connectors/slack-mention-t
 import { MobileQueuedMessageComposerContext } from './input/queued-messages/mobile-queued-message-composer-context'
 import { MobileMarkdownSlackPeopleContext } from '../../components/markdown/parsing/mobile-markdown-mentions'
 import { useCallback, useContext, useLayoutEffect, useMemo, useRef } from 'react'
-import { StyleSheet, View } from 'react-native'
+import { StyleSheet } from 'react-native'
 import { MobileNativeChatView, type MobileNativeChatInputLockReason } from './MobileNativeChatView'
 import { useMobileNativeChatProjection } from './transcript/projection/use-mobile-native-chat-projection'
 import { useMobileNativeChatDockedTaskList } from './input/tasks/use-mobile-native-chat-docked-task-list'
@@ -38,6 +38,8 @@ import type { MobileNativeChatHostOutage } from './status/mobile-native-chat-hos
 import { MobileMarkdownLinksContext } from '../../components/markdown/links/mobile-markdown-links-context'
 import type { ConnectionState } from '../../transport/connection/connection-state'
 import { useMobileTranslation } from '../../i18n/use-mobile-translation'
+import { MobileVoiceCallHost } from './voice-call/MobileVoiceCallHost'
+import type { MobileDictationVoiceCallTurn } from '../../dictation/mobile-dictation-host-context'
 import { useStopReadAloudWithChat } from '../../platform/read-aloud/read-aloud-turn'
 
 export type MobileNativeChatOverlayProps = {
@@ -61,6 +63,8 @@ export type MobileNativeChatOverlayProps = {
   dictationMode: string | undefined
   onMicPressIn: () => void
   onMicPressOut: () => void
+  /** Listens for one turn of a voice call; false when the chat can't listen now. Absent where it offers no calls. */
+  onVoiceCallTurn?: (turn: MobileDictationVoiceCallTurn) => boolean
   inputLockReason: MobileNativeChatInputLockReason | null
   sendErrorMessage: string | null
   onClearSendError: () => void
@@ -103,6 +107,7 @@ export function MobileNativeChatOverlayContent({
   dictationMode,
   onMicPressIn,
   onMicPressOut,
+  onVoiceCallTurn,
   inputLockReason,
   sendErrorMessage,
   onClearSendError,
@@ -257,7 +262,13 @@ export function MobileNativeChatOverlayContent({
     >
       <MobileMarkdownLinksContext.Provider value={markdownLinks}>
         <MobileQueuedMessageComposerContext.Provider value={queuedComposerContext}>
-          <View style={styles.overlay}>
+          <MobileVoiceCallHost
+            style={styles.overlay}
+            {...{ controller, sendSurfaceId, onClearSendError }}
+            startTurn={onVoiceCallTurn}
+            send={images.sendNativeChat}
+            showToast={onToast}
+          >
             <MobileNativeChatVisualContext.Provider value={visuals}>
               <MobileNativeChatRootItemSourceContext.Provider value={detailSource}>
                 <MobileNativeChatReplyRevealsContext.Provider value={replyReveals}>
@@ -374,7 +385,7 @@ export function MobileNativeChatOverlayContent({
                 </MobileNativeChatReplyRevealsContext.Provider>
               </MobileNativeChatRootItemSourceContext.Provider>
             </MobileNativeChatVisualContext.Provider>
-          </View>
+          </MobileVoiceCallHost>
         </MobileQueuedMessageComposerContext.Provider>
       </MobileMarkdownLinksContext.Provider>
     </MobileNativeChatRowOverlaysHost>

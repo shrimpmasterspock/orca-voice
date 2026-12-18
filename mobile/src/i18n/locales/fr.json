@@ -1749,6 +1749,20 @@
       "waitingOnTasks_one": "En attente de la fin de {{count}} tâche en arrière-plan",
       "waitingOnTasks_other": "En attente de la fin de {{count}} tâches en arrière-plan",
       "waitingOnTasks_many": "En attente de la fin de {{count}} tâches en arrière-plan"
+    },
+    "voiceCall": {
+      "start": "Démarrer un appel vocal",
+      "end": "Terminer l’appel vocal",
+      "mute": "Couper le micro",
+      "unmute": "Rétablir le micro",
+      "stopSpeaking": "Arrêter de parler",
+      "listening": "Écoute…",
+      "thinking": "Réflexion…",
+      "speaking": "Parle…",
+      "muted": "Micro coupé",
+      "needsAnswer": "Répondez dans le chat pour continuer",
+      "speakFailed": "Impossible de lire la réponse à voix haute",
+      "noVoice": "Les appels vocaux nécessitent un serveur vocal. Ajoutez-en un dans Orca sur votre ordinateur, dans Réglages > Voix."
     }
   },
   "common": {

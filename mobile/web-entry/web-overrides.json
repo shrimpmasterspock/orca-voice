@@ -264,6 +264,10 @@
     {
       "file": "src/platform/read-aloud/read-aloud.web.ts",
       "reason": "The page reads a reply aloud through the shell's native.voice.act, which speaks with the phone's voice; the native file calls expo-speech directly. Without the grant the page hides Read aloud. When the chat's host has a voice server (speech.readAloudServer.status), the host synthesizes and the page plays the audio instead."
+    },
+    {
+      "file": "src/platform/screen-awake/screen-awake.web.ts",
+      "reason": "A voice call holds the screen on while the bot thinks and speaks, when no microphone lock does. expo-keep-awake has a web build, but importing it here would put an Expo module in the page for one browser call, so the page asks the Screen Wake Lock API itself. A WebView without it, or one that refuses, leaves the phone's own timeout."
     }
   ]
 }

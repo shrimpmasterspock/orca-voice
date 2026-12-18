@@ -1749,6 +1749,20 @@
       "waitingOnTasks_one": "Esperando a que termine {{count}} tarea en segundo plano",
       "waitingOnTasks_other": "Esperando a que terminen {{count}} tareas en segundo plano",
       "waitingOnTasks_many": "Esperando a que terminen {{count}} tareas en segundo plano"
+    },
+    "voiceCall": {
+      "start": "Iniciar llamada de voz",
+      "end": "Finalizar llamada de voz",
+      "mute": "Silenciar",
+      "unmute": "Reactivar micrófono",
+      "stopSpeaking": "Dejar de hablar",
+      "listening": "Escuchando…",
+      "thinking": "Pensando…",
+      "speaking": "Hablando…",
+      "muted": "Silenciado",
+      "needsAnswer": "Responde en el chat para continuar",
+      "speakFailed": "No se pudo leer la respuesta en voz alta",
+      "noVoice": "Las llamadas de voz necesitan un servidor de voz. Añade uno en Orca en tu ordenador, en Ajustes > Voz."
     }
   },
   "common": {

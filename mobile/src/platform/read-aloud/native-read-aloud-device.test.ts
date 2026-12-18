@@ -2,10 +2,11 @@ import { expect, it, vi } from 'vitest'
 
 const speech = vi.hoisted(() => {
   let ready!: () => void
+  const spoken: string[] = []
   return {
     started: new Promise<void>((resolve) => (ready = resolve)),
     ready: () => ready(),
-    spoken: [] as string[]
+    spoken
   }
 })
 vi.mock('expo-speech', () => ({

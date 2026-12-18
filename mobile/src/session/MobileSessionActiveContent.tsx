@@ -356,6 +356,7 @@ export function MobileSessionActiveContent(props: {
                     dictationMode={dictationMode}
                     onMicPressIn={handleDictationPressIn}
                     onMicPressOut={handleDictationPressOut}
+                    onVoiceCallTurn={controller.startVoiceCallTurn}
                     inputLockReason={nativeChatOverlayInputLockReason}
                     sendErrorMessage={nativeChatSendError.message}
                     onClearSendError={nativeChatSendError.clear}

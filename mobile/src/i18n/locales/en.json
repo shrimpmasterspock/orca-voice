@@ -5308,6 +5308,20 @@
       "waitingOnCommands_other": "Waiting on {{count}} commands",
       "waitingOnTasks_one": "Waiting on {{count}} background task",
       "waitingOnTasks_other": "Waiting on {{count}} background tasks"
+    },
+    "voiceCall": {
+      "start": "Start voice call",
+      "end": "End voice call",
+      "mute": "Mute",
+      "unmute": "Unmute",
+      "stopSpeaking": "Stop speaking",
+      "listening": "Listening…",
+      "thinking": "Thinking…",
+      "speaking": "Speaking…",
+      "muted": "Muted",
+      "needsAnswer": "Answer in the chat to go on",
+      "speakFailed": "Couldn't read the reply aloud",
+      "noVoice": "Voice calls need a voice server. Add one in Orca on your computer, in Settings > Voice."
     }
   },
   "sourceControl": {

@@ -47,6 +47,7 @@ import type { MobileNativeChatComposerProps } from './mobile-native-chat-compose
 import { MobileNativeChatMcpTray } from '../mcp/MobileNativeChatMcpTray'
 import { MobileNativeChatEdgeTabs } from './hidden-characters/MobileNativeChatEdgeTabs'
 import { tuiAgentDisplayName } from '../../../../../src/shared/agent-launch/catalog/tui-agent-display-names'
+import { useMicWithVoiceCall } from '../voice-call/use-mic-with-voice-call'
 import { useThemedStyles } from '../../../theme/themed-styles'
 
 const NO_FILE_PATHS: string[] = []
@@ -241,7 +242,7 @@ export function MobileNativeChatComposer({
     onSend,
     fieldRef
   })
-  const mic = onMicPress ? (
+  const dictationMic = onMicPress ? (
     <MobileNativeChatComposerMic
       {...{ onMicPress, micActive, micStarting, micProcessing, dictationMode }}
       {...{ onMicPressIn, onMicPressOut, cancelRef }}
@@ -251,6 +252,11 @@ export function MobileNativeChatComposer({
     />
   ) : null
   const dictationFailed = useMobileNativeChatDictationFailed()
+  const mic = useMicWithVoiceCall(dictationMic, {
+    dictationFailed,
+    callOffered: !editSession && !micLive,
+    callDisabled: disabled || offline || sendDisabled === true
+  })
   const composerIdle =
     !editSession &&
     value === '' &&
